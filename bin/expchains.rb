@@ -141,9 +141,6 @@ class ExpChains
         return parts[0], parts[2]
     end
 
-    # feed-ticker may be a multiticker JSON {"idc": "<ticker>", "sixgroup": ...}.
-    # Expired contracts built from a broken expchain line carry a cut and
-    # multiply CSV-escaped JSON, so fall back to a regexp to get the idc ticker.
     def self.idc_ticker(t)
         return t unless t.start_with?('{', '"')
         begin
