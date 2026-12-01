@@ -133,8 +133,22 @@ class ExpChains
     end
 
     def self.parse_ticker(t)
-        parts = t.split('~')
+        parts = idc_ticker(t).split('~')
         return parts[0], parts[2]
+    end
+
+    # feed-ticker may be a multiticker JSON {"idc": "<ticker>", "sixgroup": ...}.
+    # Expired contracts built from a broken expchain line carry a cut and
+    # multiply CSV-escaped JSON, so fall back to a regexp to get the idc ticker.
+    def self.idc_ticker(t)
+        return t unless t.start_with?('{', '"')
+        begin
+            v = JSON.parse(t)
+            return v['idc'] if v.kind_of?(Hash) && v['idc'].kind_of?(String)
+        rescue JSON::ParserError
+        end
+        m = t.match(/\{"+idc"+:"+([^"~]+)/)
+        return m ? m[1] : t
     end
 
     def self.norm_dbc_ticker(t)
