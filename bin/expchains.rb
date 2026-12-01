@@ -142,14 +142,13 @@ class ExpChains
     end
 
     def self.idc_ticker(t)
-        return t unless t.start_with?('{', '"')
+        return t unless t.start_with?('{')
         begin
             v = JSON.parse(t)
             return v['idc'] if v.kind_of?(Hash) && v['idc'].kind_of?(String)
         rescue JSON::ParserError
         end
-        m = t.match(/\{"+idc"+:"+([^"~]+)/)
-        return m ? m[1] : t
+        return t
     end
 
     def self.norm_dbc_ticker(t)
